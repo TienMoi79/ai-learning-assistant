@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<main class="app-shell">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="logo-zone">
+            <img src="{{ url_for('static', filename='logo-vlu.png') }}" alt="VLU" height="44">
+            <div class="school-name">
+                <span class="school-main">Văn Lang University</span>
+                <span class="school-sub">Khoa Công nghệ thông tin</span>
+            </div>
+        </div>
+
+        <div class="hero-badge">Đồ án cuối kỳ &nbsp;•&nbsp; AI Learning Assistant</div>
+
+        <h1>Trợ lý học tập<br><em>thông minh</em></h1>
+
+        <p class="hero-desc">
+            Hỗ trợ <strong>giải thích khái niệm</strong>, <strong>tóm tắt nội dung</strong>
+            và <strong>tạo câu hỏi ôn tập</strong> bằng Gemini API — nhanh, chính xác, dễ dùng.
+        </p>
+
+        <div class="quick-actions">
+            <button type="button" class="quick-btn" onclick="fillSample('Python là gì và tại sao nên học Python cho AI?')">🐍 Python là gì?</button>
+            <button type="button" class="quick-btn" onclick="fillSample('Giải thích Deep Learning và sự khác biệt với Machine Learning')">🤖 Deep Learning</button>
+            <button type="button" class="quick-btn" onclick="fillSample('Tạo 5 câu hỏi ôn tập về lập trình Python và Machine Learning')">📝 Ôn tập Python & ML</button>
+        </div>
+    </section>
+
+    <!-- CHAT CARD -->
+    <section class="chat-card">
+
+        <div class="chat-header">
+            <div class="bot-avatar">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="8" width="20" height="13" rx="3.5" fill="white" opacity="0.92"/>
+                    <rect x="7.5" y="3.5" width="9" height="6.5" rx="2.5" fill="white" opacity="0.92"/>
+                    <circle cx="8.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/>
+                    <circle cx="15.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/>
+                    <rect x="9.5" y="18" width="5" height="1.5" rx="0.75" fill="rgba(83,74,183,0.7)"/>
+                    <rect x="11.25" y="1" width="1.5" height="3" rx="0.75" fill="white" opacity="0.8"/>
+                    <circle cx="12" cy="0.8" r="1" fill="white" opacity="0.8"/>
+                    <rect x="0" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/>
+                    <rect x="22" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/>
+                </svg>
+            </div>
+            <div class="chat-header-text">
+                <h2>AI Learning Assistant</h2>
+                <p>Online &nbsp;·&nbsp; Sẵn sàng hỗ trợ học tập</p>
+            </div>
+        </div>
+
+        <div class="mode-row">
+            <label for="mode">Chế độ</label>
+            <select id="mode">
+                <option value="explain">💡 Giải thích</option>
+                <option value="summary">📋 Tóm tắt</option>
+                <option value="quiz">🧠 Ôn tập</option>
+            </select>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">
+                <div class="avatar small"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="20" height="13" rx="3.5" fill="white" opacity="0.92"/><rect x="7.5" y="3.5" width="9" height="6.5" rx="2.5" fill="white" opacity="0.92"/><circle cx="8.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><circle cx="15.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><rect x="9.5" y="18" width="5" height="1.5" rx="0.75" fill="rgba(83,74,183,0.7)"/><rect x="11.25" y="1" width="1.5" height="3" rx="0.75" fill="white" opacity="0.8"/><rect x="0" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/><rect x="22" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/></svg></div>
+                <div class="bubble">
+                    Xin chào! 👋<br>
+                    Tôi là trợ lý học tập AI. Hãy nhập câu hỏi hoặc nội dung cần xử lý bên dưới — hoặc chọn một gợi ý nhanh ở bên trái để bắt đầu.
+                </div>
+            </div>
+        </div>
+
+        <form class="input-area" onsubmit="ask(event)">
+            <textarea
+                id="question"
+                placeholder="Nhập câu hỏi hoặc dán nội dung cần giải thích, tóm tắt, ôn tập..."
+            ></textarea>
+            <div class="input-actions">
+                <button type="button" class="ghost-btn" onclick="clearChat()">🗑 Xóa hội thoại</button>
+                <button type="submit" class="send-btn">Gửi &nbsp;→</button>
+            </div>
+        </form>
+
+    </section>
+</main>
+
+<script>
+    function fillSample(text) {
+        document.getElementById("question").value = text;
+        document.getElementById("question").focus();
+    }
+
+    function addMessage(role, text) {
+        const chatBox = document.getElementById("chatBox");
+        const wrapper = document.createElement("div");
+        wrapper.className = `message ${role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar small";
+        if (role === "user") {
+            avatar.textContent = "Bạn";
+        } else {
+            avatar.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="20" height="13" rx="3.5" fill="white" opacity="0.92"/><rect x="7.5" y="3.5" width="9" height="6.5" rx="2.5" fill="white" opacity="0.92"/><circle cx="8.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><circle cx="15.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><rect x="9.5" y="18" width="5" height="1.5" rx="0.75" fill="rgba(83,74,183,0.7)"/><rect x="11.25" y="1" width="1.5" height="3" rx="0.75" fill="white" opacity="0.8"/><rect x="0" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/><rect x="22" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/></svg>';
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerText = text;
+
+        if (role === "user") {
+            wrapper.appendChild(bubble);
+            wrapper.appendChild(avatar);
+        } else {
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubble);
+        }
+
+        chatBox.appendChild(wrapper);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return wrapper;
+    }
+
+    function clearChat() {
+        const chatBox = document.getElementById("chatBox");
+        chatBox.innerHTML = `
+            <div class="message bot">
+                <div class="avatar small"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="20" height="13" rx="3.5" fill="white" opacity="0.92"/><rect x="7.5" y="3.5" width="9" height="6.5" rx="2.5" fill="white" opacity="0.92"/><circle cx="8.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><circle cx="15.5" cy="15" r="2" fill="rgba(83,74,183,0.85)"/><rect x="9.5" y="18" width="5" height="1.5" rx="0.75" fill="rgba(83,74,183,0.7)"/><rect x="11.25" y="1" width="1.5" height="3" rx="0.75" fill="white" opacity="0.8"/><rect x="0" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/><rect x="22" y="12" width="2" height="5" rx="1" fill="white" opacity="0.6"/></svg></div>
+                <div class="bubble">Hội thoại đã được làm mới. Bạn có thể bắt đầu câu hỏi mới! 🔄</div>
+            </div>
+        `;
+    }
+
+    async function ask(event) {
+        event.preventDefault();
+
+        const q = document.getElementById("question").value.trim();
+        const mode = document.getElementById("mode").value;
+
+        if (!q) return;
+
+        addMessage("user", q);
+        document.getElementById("question").value = "";
+
+        const loadingMsg = addMessage("bot", "Đang xử lý...");
+
+        try {
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: q, mode: mode })
+            });
+
+            const data = await res.json();
+            loadingMsg.querySelector(".bubble").innerText = data.answer || "Không có phản hồi.";
+        } catch (error) {
+            loadingMsg.querySelector(".bubble").innerText =
+                "Không thể kết nối đến hệ thống. Vui lòng kiểm tra lại server.";
+        }
+
+        const chatBox = document.getElementById("chatBox");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+</body>
+</html>
